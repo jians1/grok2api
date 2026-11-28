@@ -1,11 +1,11 @@
-ARG NODE_VERSION=22
-ARG GO_VERSION=1.26.6
+ARG NODE_VERSION=26.12.1
+ARG GO_VERSION=1.26.10
 ARG ALPINE_VERSION=3.23
 
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS frontend-builder
 
 WORKDIR /src/frontend
-RUN corepack enable
+RUN npm install -g pnpm@11.5.2
 
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
 RUN --mount=type=cache,id=grok2api-pnpm,target=/pnpm/store \
@@ -48,7 +48,7 @@ FROM alpine:${ALPINE_VERSION}
 
 ENV TZ=Asia/Shanghai
 
-RUN apk add --no-cache ca-certificates tzdata && \
+RUN apk add --no-cache 'ca-certificates-bundle>=20261020-r0' ca-certificates tzdata && \
     mkdir -p /app/data /var/lib/grok2api-quality-guard && \
     chmod 755 /app /app/data /var/lib/grok2api-quality-guard
 
